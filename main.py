@@ -9,6 +9,7 @@ ai: gugugaga.ai.Intelligence = gugugaga.ai.Intelligence();
 
 while not should_end:
     print(board);
+    print(ai.material_point(board));
 
     svg = chess.svg.board(board, size=350);
     with open("board.svg", "w") as f:
