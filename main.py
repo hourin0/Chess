@@ -1,4 +1,5 @@
 import sys;
+import datetime;
 
 import chess.svg;
 import chess.pgn;
@@ -30,6 +31,13 @@ while not should_end:
 
         case "fen":
             print(board.fen());
+
+        case "pgn":
+            pgn_state = chess.pgn.Game.from_board(board);
+            now = datetime.datetime.now();
+            export = now.__str__() + ".pgn";
+            print(pgn_state, file=open(export, "w"), end="\n\n");
+            print("Exported to ", export);
 
         case _:
             skip_com = False;
