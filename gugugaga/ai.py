@@ -11,7 +11,7 @@ class Intelligence(ai.IntelligenceBase):
         for move in legal_moves:
             board: chess.Board = b.copy();
             board.push(move);
-            moves[move] = self.material_point(board);
+            moves[move] = self.evaluate(board);
 
         tmp: float = max(moves.values());
         probably_good_moves: list[chess.Move] = \

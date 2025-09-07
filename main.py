@@ -5,7 +5,8 @@ import gugugaga;
 
 board: chess.Board = chess.Board();
 should_end: bool = False;
-ai: gugugaga.ai.Intelligence = gugugaga.ai.Intelligence();
+ai: gugugaga.ai.Intelligence = \
+    gugugaga.ai.Intelligence(chess.BLACK);
 
 while not should_end:
     print(board);
