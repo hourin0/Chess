@@ -1,9 +1,14 @@
+import sys;
+
 import chess.svg;
 import chess.pgn;
 
 import gugugaga;
 
 board: chess.Board = chess.Board();
+if len(sys.argv) > 1:
+    board = chess.Board(sys.argv[1])
+
 should_end: bool = False;
 ai: gugugaga.ai.Intelligence = \
     gugugaga.ai.Intelligence(chess.BLACK);
@@ -39,6 +44,7 @@ while not should_end:
     # Com part
     if skip_com:
         continue;
+
     board.push(ai.generate_move(board));
     should_end = board.is_checkmate() or board.is_stalemate();
 
