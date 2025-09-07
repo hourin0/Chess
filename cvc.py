@@ -1,0 +1,30 @@
+import datetime;
+
+import chess;
+import chess.svg;
+import chess.pgn;
+
+from ai_base.ai import IntelligenceBase;
+
+def com_vs_com(
+    board: chess.Board,
+    white: IntelligenceBase,
+    black: IntelligenceBase):
+    should_end: bool = False;
+
+    while not should_end:
+        side: chess.Color = board.turn;
+        if side == chess.WHITE:
+            move = white.generate_move(board);
+            board.push(move);
+        else:
+            move = black.generate_move(board);
+            board.push(move);
+        should_end = board.is_game_over();
+
+    pgn_state = chess.pgn.Game.from_board(board);
+    now = datetime.datetime.now();
+    export = now.__str__() + ".pgn";
+    print(pgn_state, file=open(export, "w"), end="\n\n");
+    print("Exported to ", export);
+

@@ -45,6 +45,8 @@ def player_vs_com(board: chess.Board, ai: IntelligenceBase):
                     print("Invalid move!");
 
         should_end = board.is_checkmate() or board.is_stalemate();
+        if should_end:
+            break;
 
         # Com part
         if skip_com:
