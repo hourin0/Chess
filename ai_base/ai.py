@@ -19,13 +19,32 @@ class IntelligenceBase(ABC):
     def evaluate(self, b: chess.Board) -> float:
         material = self.material_point(b);
         mobility = self.mobility_point(b) * 0.05;
-        return (material + mobility) * self.color2side(self.color);
+        blocked_pawns = 0.5 * (
+            self.blocked_pawns(b, chess.WHITE) - \
+            self.blocked_pawns(b, chess.BLACK));
+        return (material + mobility - blocked_pawns) * \
+            self.color2side(self.color);
 
-    def mobility_point(self, b: chess.Board) -> float:
+    @staticmethod
+    def blocked_pawns(b: chess.Board, color: chess.Color) -> int:
+        count: int = 0;
+        pawn = chess.Piece(chess.PAWN, color);
+        for file in chess.FILE_NAMES:
+            filen = ord(file) - ord("a");
+            squares = [sq for sq in chess.SQUARES \
+                    if chess.square_file(sq) == filen];
+            file_pawns = sum(1 for sq in squares if b.piece_at(sq) == pawn);
+            if file_pawns > 1:
+                count += file_pawns - 1;
+        return count;
+
+    @staticmethod
+    def mobility_point(b: chess.Board) -> float:
         point: float = b.legal_moves.count();
         return point;
 
-    def material_point(self, b: chess.Board) -> float:
+    @staticmethod
+    def material_point(b: chess.Board) -> float:
         point: float = 0;
         values = {
             chess.PAWN: 1,
