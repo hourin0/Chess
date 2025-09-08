@@ -21,5 +21,5 @@ class IntelligenceBase(ABC):
     # Returns evaluation of current board respective to AI's color.
     # To evaluate other color, use adina.evaluate();
     def evaluate(self, b: chess.Board) -> float:
-        return adina.evaluate(b) * self.color2side(self.color);
+        return adina.evaluate(b, self.color) * self.color2side(self.color);
 

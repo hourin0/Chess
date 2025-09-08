@@ -1,8 +1,8 @@
 import chess;
 
-def evaluate(b: chess.Board) -> float:
+def evaluate(b: chess.Board, color: chess.Color) -> float:
     material = material_point(b);
-    mobility = mobility_point(b) * 0.05;
+    mobility = mobility_point(b, color) * 0.05;
     pawn_score = evaluate_pawns(b);
 
     return material + mobility + pawn_score;
@@ -41,7 +41,9 @@ def material_point(b: chess.Board) -> float:
 
     return point;
 
-def mobility_point(b: chess.Board) -> float:
+def mobility_point(b: chess.Board, color: chess.Color) -> float:
     point: float = b.legal_moves.count();
-    return point;
+    if color == chess.WHITE:
+        return point;
+    return -point;
 
