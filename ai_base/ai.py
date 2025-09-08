@@ -16,13 +16,17 @@ class IntelligenceBase(ABC):
             return 1;
         return -1;
 
-    def evaluate(self, b: chess.Board) -> int:
+    def evaluate(self, b: chess.Board) -> float:
         material = self.material_point(b);
-        mobility = 0;   # TODO: evaluate mobility score
+        mobility = self.mobility_point(b) * 0.05;
         return (material + mobility) * self.color2side(self.color);
 
-    def material_point(self, b: chess.Board) -> int:
-        point: int = 0;
+    def mobility_point(self, b: chess.Board) -> float:
+        point: float = b.legal_moves.count();
+        return point;
+
+    def material_point(self, b: chess.Board) -> float:
+        point: float = 0;
         values = {
             chess.PAWN: 1,
             chess.KNIGHT: 3,
