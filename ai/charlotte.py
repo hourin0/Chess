@@ -42,8 +42,14 @@ class Intelligence(ai_base.IntelligenceBase):
             maxscore = float("-inf");
             for move in b.legal_moves:
                 b.push(move);
-                score = self.minimax_eval(b, depth - 1, alpha, beta, False);
+                score = self.minimax_eval(
+                    b,
+                    depth - 1,
+                    alpha, beta,
+                    False
+                );
                 b.pop();
+
                 maxscore = max(maxscore, score);
                 alpha = max(alpha, score);
                 if alpha >= beta:
@@ -54,8 +60,14 @@ class Intelligence(ai_base.IntelligenceBase):
             minscore = float("inf");
             for move in b.legal_moves:
                 b.push(move);
-                score = self.minimax_eval(b, depth - 1, alpha, beta, True);
+                score = self.minimax_eval(
+                    b,
+                    depth - 1,
+                    alpha, beta,
+                    True
+                );
                 b.pop();
+
                 minscore = min(minscore, score);
                 beta = min(beta, score);
                 if beta <= alpha:
