@@ -4,10 +4,10 @@ import time
 import math
 import random
 
-from ai_base import ai
+from . import ai_base
 
 
-class Intelligence(ai.IntelligenceBase):
+class Intelligence(ai_base.IntelligenceBase):
     """A simple but stronger AI using depth-limited alpha-beta search.
 
     - Depth > 0: alpha-beta search maximizing self.color's evaluation.

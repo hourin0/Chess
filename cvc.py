@@ -4,7 +4,7 @@ import chess;
 import chess.svg;
 import chess.pgn;
 
-from ai_base.ai import IntelligenceBase;
+from ai.ai_base import IntelligenceBase;
 
 def com_vs_com(
     board: chess.Board,

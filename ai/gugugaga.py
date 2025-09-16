@@ -1,9 +1,9 @@
 import chess;
 import random;
 
-from ai_base import ai;
+from . import ai_base;
 
-class Intelligence(ai.IntelligenceBase):
+class Intelligence(ai_base.IntelligenceBase):
     def generate_move(self, b: chess.Board) -> chess.Move:
         legal_moves: list[chess.Move] = list(b.legal_moves);
         moves: dict[chess.Move, float] = {};

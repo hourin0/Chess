@@ -2,13 +2,14 @@ import sys;
 
 import chess;
 
-import gugugaga;
+from ai import *;
+
 from cvc import com_vs_com;
 from pvc import player_vs_com;
 
 # Configure AI shits here.
-white = gugugaga.ai.Intelligence(chess.WHITE);
-black = gugugaga.ai.Intelligence(chess.BLACK);
+white = vibeai.Intelligence(chess.WHITE, 2);
+black = vibeai.Intelligence(chess.BLACK, 4);
 
 cvc: bool = False;
 board: chess.Board = chess.Board();
