@@ -64,7 +64,7 @@ class Intelligence(ai_base.IntelligenceBase):
             value,move = self._alphabeta(b,d,alpha=alpha,beta=beta,pv_hint=self._prev_best_move)
             if (self._prev_score is not None) and (value <= alpha or value >= beta) and not self._time_up:
                 value, move = self._alphabeta(b, d, -float("inf"), float("inf"), pv_hint=self._prev_best_move)
-            print(f"Alpha: {alpha} --- Beta: {beta} --- Value: {value} --- Move: {move}")
+            # print(f"Alpha: {alpha} --- Beta: {beta} --- Value: {value} --- Move: {move}")
             if self._time_up:
                 break
             if move is not None:
