@@ -6,14 +6,15 @@ import chess;
 import chess.svg;
 import chess.pgn;
 
-from ai.ai_base import IntelligenceBase;
+from ai.ai_base import IntelligenceBase
+from evaluation_engine import adina;
 
 def player_vs_com(board: chess.Board, ai: IntelligenceBase):
     should_end: bool = False;
 
     while not should_end:
         print(board);
-        print(ai.material_point(board));
+        print(adina.evaluate(board));
 
         svg = chess.svg.board(board, size=350);
         with open("board.svg", "w") as f:
