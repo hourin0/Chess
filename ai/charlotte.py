@@ -9,7 +9,12 @@ class Intelligence(ai_base.IntelligenceBase):
     def generate_move(self, b: chess.Board) -> chess.Move:
         moves: dict[chess.Move, float] = {};
 
-        for move in b.legal_moves:
+        move_list: list[chess.Move] = list(b.legal_moves);
+        move_list.sort(
+            key=lambda m: adina.move_heuristic(b, m),
+            reverse=True);
+
+        for move in move_list:
             b.push(move);
             score = self.minimax_eval(
                 b,
@@ -53,7 +58,6 @@ class Intelligence(ai_base.IntelligenceBase):
                 maxscore = max(maxscore, score);
                 alpha = max(alpha, score);
                 if alpha >= beta:
-                    print("BETA PRUNED");
                     break;
             return maxscore;
         else:
@@ -71,7 +75,6 @@ class Intelligence(ai_base.IntelligenceBase):
                 minscore = min(minscore, score);
                 beta = min(beta, score);
                 if beta <= alpha:
-                    print("ALPHA PRUNED");
                     break;
             return minscore;
 

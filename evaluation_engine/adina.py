@@ -1,5 +1,14 @@
 import chess;
 
+PIECE_VALUES = {
+    chess.PAWN: 1,
+    chess.KNIGHT: 3.2,
+    chess.BISHOP: 3.4,
+    chess.ROOK: 5,
+    chess.QUEEN: 9,
+    chess.KING: 0
+};
+
 def evaluate(b: chess.Board) -> float:
     material = material_point(b);
     # mobility = mobility_point(b, color) * 0.05;
@@ -27,18 +36,10 @@ def doubled_pawns(b: chess.Board, color: chess.Color) -> int:
 
 def material_point(b: chess.Board) -> float:
     point: float = 0;
-    values = {
-        chess.PAWN: 1,
-        chess.KNIGHT: 3.2,
-        chess.BISHOP: 3.4,
-        chess.ROOK: 5,
-        chess.QUEEN: 9,
-        chess.KING: 0
-    };
 
-    for piece in values:
-        point += len(b.pieces(piece, chess.WHITE)) * values[piece];
-        point -= len(b.pieces(piece, chess.BLACK)) * values[piece];
+    for piece in PIECE_VALUES:
+        point += len(b.pieces(piece, chess.WHITE)) * PIECE_VALUES[piece];
+        point -= len(b.pieces(piece, chess.BLACK)) * PIECE_VALUES[piece];
 
     return point;
 
@@ -47,4 +48,18 @@ def mobility_point(b: chess.Board, color: chess.Color) -> float:
     if color == chess.WHITE:
         return point;
     return -point;
+
+def move_heuristic(b: chess.Board, m: chess.Move) -> float:
+    capture = capture_score(b, m);
+    return capture;
+
+def capture_score(b: chess.Board, m: chess.Move) -> float:
+    if b.is_capture(m):
+        v = b.piece_at(m.to_square);
+        if b.is_en_passant(m):
+            v = chess.Piece(chess.PAWN, not b.turn);
+        a = b.piece_at(m.from_square);
+        if v is not None and a is not None:
+            return PIECE_VALUES[v.piece_type] - PIECE_VALUES[a.piece_type];
+    return 0;
 
