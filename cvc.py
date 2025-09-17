@@ -13,6 +13,9 @@ def com_vs_com(
     should_end: bool = False;
 
     while not should_end:
+        svg = chess.svg.board(board, size=350);
+        with open("board.svg", "w") as f:
+            f.write(svg);
         side: chess.Color = board.turn;
         if side == chess.WHITE:
             move = white.generate_move(board);

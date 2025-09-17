@@ -8,8 +8,8 @@ from cvc import com_vs_com;
 from pvc import player_vs_com;
 
 # Configure AI shits here.
-white = gugugaga.Intelligence(chess.WHITE);
-black = charlotte.Intelligence(chess.BLACK, 8, 2.0);
+black = gugugaga.Intelligence(chess.BLACK);
+white = charlotte.Intelligence(chess.WHITE, 8, 1.0);
 
 cvc: bool = False;
 board: chess.Board = chess.Board();

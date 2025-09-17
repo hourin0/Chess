@@ -46,8 +46,8 @@ class Intelligence(ai_base.IntelligenceBase):
             if normalized_score >= best_score*self.color2side(self.color):
                 best_score = current_best_score;
                 best_moves = [m for m in moves if moves[m] == best_score];
-                best_move = random.choice(best_moves);
                 print(f"{best_move} {best_score}");
+                best_move = random.choice(best_moves);
 
         print(f"CHOSEN {best_move}");
         return best_move or random.choice(list(b.legal_moves));
@@ -55,7 +55,7 @@ class Intelligence(ai_base.IntelligenceBase):
     def minimax_eval(self, b: chess.Board, depth: int,
         alpha: float, beta: float,
         maximizing: bool) -> float:
-        term = adina.terminal_condition(b);
+        term = adina.terminal_condition(b, self.depth - depth);
         if term is not None:
             return term;
 

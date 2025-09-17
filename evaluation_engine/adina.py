@@ -20,9 +20,9 @@ def evaluate(b: chess.Board) -> float:
 def game_ends_with_draw(b: chess.Board) -> bool:
     return b.is_stalemate() or b.can_claim_draw();
 
-def terminal_condition(b: chess.Board) -> float | None:
+def terminal_condition(b: chess.Board, depth=0) -> float | None:
     if b.is_checkmate():
-        return 100000 if b.turn == chess.BLACK else -100000;
+        return 100000-depth if b.turn == chess.BLACK else -100000+depth;
     elif game_ends_with_draw(b):
         # TODO: adjust score based on side's advantage.
         return 0;
@@ -62,7 +62,8 @@ def mobility_point(b: chess.Board, color: chess.Color) -> float:
 
 def move_heuristic(b: chess.Board, m: chess.Move) -> float:
     capture = capture_score(b, m);
-    return capture;
+    check = 5 if b.gives_check(m) else 0;
+    return capture + check;
 
 def capture_score(b: chess.Board, m: chess.Move) -> float:
     if b.is_capture(m):
