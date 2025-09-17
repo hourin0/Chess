@@ -13,35 +13,44 @@ class Intelligence(ai_base.IntelligenceBase):
         super().__init__(color, depth);
 
     def generate_move(self, b: chess.Board) -> chess.Move:
-        moves: dict[chess.Move, float] = {};
+        best_move = None;
+        best_score = float("-inf") if self.color == chess.WHITE else float("inf");
         self.start_time = time.time();
 
-        for move in self.ordered_moves(b):
+        for depth in range(1, self.depth+1):
             if time.time() - self.start_time > self.time:
                 break;
 
-            b.push(move);
-            score = self.minimax_eval(
-                b,
-                self.depth - 1,
-                float("-inf"),
-                float("inf"),
-                maximizing=(b.turn == chess.WHITE),
+            moves: dict[chess.Move, float] = {};
+            for move in self.ordered_moves(b):
+                if time.time() - self.start_time > self.time:
+                    break;
+                b.push(move);
+                score = self.minimax_eval(
+                    b,
+                    depth - 1,
+                    float("-inf"),
+                    float("inf"),
+                    maximizing=(b.turn == chess.WHITE),
+                );
+                b.pop();
+                moves[move] = score;
+
+            current_best_score = (
+                max(moves.values())
+                if self.color == chess.WHITE
+                else min(moves.values())
             );
-            b.pop();
-            print("MOVE CONSIDERED");
 
-            moves[move] = score;
+            normalized_score = current_best_score*self.color2side(self.color);
+            if normalized_score >= best_score*self.color2side(self.color):
+                best_score = current_best_score;
+                best_moves = [m for m in moves if moves[m] == best_score];
+                best_move = random.choice(best_moves);
+                print(f"{best_move} {best_score}");
 
-        best_score = (
-            max(moves.values())
-            if self.color == chess.WHITE
-            else min(moves.values())
-        );
-
-        best_moves = [m for m in moves if moves[m] == best_score];
-        print("FINISH");
-        return random.choice(best_moves);
+        print(f"CHOSEN {best_move}");
+        return best_move or random.choice(list(b.legal_moves));
 
     def minimax_eval(self, b: chess.Board, depth: int,
         alpha: float, beta: float,
