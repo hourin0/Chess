@@ -1,15 +1,25 @@
-import chess;
+import time;
 import random;
+
+import chess;
 
 from evaluation_engine import adina;
 
 from . import ai_base;
 
 class Intelligence(ai_base.IntelligenceBase):
+    def __init__(self, color: chess.Color, depth=0, time=1.0) -> None:
+        self.time: float = time;
+        super().__init__(color, depth);
+
     def generate_move(self, b: chess.Board) -> chess.Move:
         moves: dict[chess.Move, float] = {};
+        self.start_time = time.time();
 
         for move in self.ordered_moves(b):
+            if time.time() - self.start_time > self.time:
+                break;
+
             b.push(move);
             score = self.minimax_eval(
                 b,
@@ -19,6 +29,8 @@ class Intelligence(ai_base.IntelligenceBase):
                 maximizing=(b.turn == chess.WHITE),
             );
             b.pop();
+            print("MOVE CONSIDERED");
+
             moves[move] = score;
 
         best_score = (
@@ -36,8 +48,11 @@ class Intelligence(ai_base.IntelligenceBase):
         maximizing: bool) -> float:
         term = adina.terminal_condition(b);
         if term is not None:
-            print(b.ply(), "TERMINAL COND REACHED");
             return term;
+
+        if time.time() - self.start_time > self.time:
+            return term if term is not None else adina.evaluate(b);
+
         if depth == 0:
             return adina.evaluate(b);
 
