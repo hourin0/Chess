@@ -34,7 +34,11 @@ class Intelligence(ai_base.IntelligenceBase):
     def minimax_eval(self, b: chess.Board, depth: int,
         alpha: float, beta: float,
         maximizing: bool) -> float:
-        if depth == 0 or b.is_game_over():
+        term = adina.terminal_condition(b);
+        if term is not None:
+            print(b.ply(), "TERMINAL COND REACHED");
+            return term;
+        if depth == 0:
             return adina.evaluate(b);
 
         if maximizing:

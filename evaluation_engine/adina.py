@@ -17,6 +17,17 @@ def evaluate(b: chess.Board) -> float:
 
     return material + mobility + pawn_score;
 
+def game_ends_with_draw(b: chess.Board) -> bool:
+    return b.is_stalemate() or b.can_claim_draw();
+
+def terminal_condition(b: chess.Board) -> float | None:
+    if b.is_checkmate():
+        return 100000 if b.turn == chess.BLACK else -100000;
+    elif game_ends_with_draw(b):
+        # TODO: adjust score based on side's advantage.
+        return 0;
+    return None;
+
 def evaluate_pawns(b: chess.Board) -> float:
     doubled = doubled_pawns(b, chess.WHITE) - \
         doubled_pawns(b, chess.BLACK);
