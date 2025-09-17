@@ -9,94 +9,102 @@ from . import ai_base;
 
 class Intelligence(ai_base.IntelligenceBase):
     def __init__(self, color: chess.Color, depth=0, time=1.0) -> None:
-        self.time: float = time;
+        self.timelim: float = time;
         super().__init__(color, depth);
 
     def generate_move(self, b: chess.Board) -> chess.Move:
         best_move = None;
-        best_score = float("-inf") if self.color == chess.WHITE else float("inf");
-        self.start_time = time.time();
+        best_score = float("-inf") if b.turn == self.color else float("inf");
+        self._start_timer();
 
         for depth in range(1, self.depth+1):
-            if time.time() - self.start_time > self.time:
+            if self._check_time():
                 break;
 
-            moves: dict[chess.Move, float] = {};
-            for move in self.ordered_moves(b):
-                if time.time() - self.start_time > self.time:
-                    break;
-                b.push(move);
-                score = self.minimax_eval(
-                    b,
-                    depth - 1,
-                    float("-inf"),
-                    float("inf"),
-                    maximizing=(b.turn == chess.WHITE),
-                );
-                b.pop();
-                moves[move] = score;
-
-            current_best_score = (
-                max(moves.values())
-                if self.color == chess.WHITE
-                else min(moves.values())
+            alpha, beta = float("-inf"), float("inf");
+            score, move = self.minimax_eval(
+                b,
+                depth,
+                alpha, beta,
+                b.turn == self.color
             );
 
-            normalized_score = current_best_score*self.color2side(self.color);
-            if normalized_score >= best_score*self.color2side(self.color):
-                best_score = current_best_score;
-                best_moves = [m for m in moves if moves[m] == best_score];
-                print(f"{best_move} {best_score}");
-                best_move = random.choice(best_moves);
+            print(f"{move} {score}");
 
-        print(f"CHOSEN {best_move}");
+            if self._timeout:
+                break;
+
+            if move is not None:
+                best_move, best_score = move, score;
+            if abs(best_score) >= 99000:
+                break;
+
+        print(f"{best_move} IS CHOSEN");
         return best_move or random.choice(list(b.legal_moves));
 
     def minimax_eval(self, b: chess.Board, depth: int,
         alpha: float, beta: float,
-        maximizing: bool) -> float:
-        term = adina.terminal_condition(b, self.depth - depth);
-        if term is not None:
-            return term;
+        maximizing: bool) -> tuple[float, chess.Move | None]:
+        if self._check_time():
+            return self.evaluate(b), None;
 
-        if time.time() - self.start_time > self.time:
-            return term if term is not None else adina.evaluate(b);
-
+        terminal = adina.terminal_condition(b);
+        if terminal is not None:
+            return terminal, None;
         if depth == 0:
-            return adina.evaluate(b);
+            return self.evaluate(b), None;
+
+        best_move: chess.Move | None = None;
+        moves = self.ordered_moves(b);
 
         if maximizing:
-            maxscore = float("-inf");
-            for move in self.ordered_moves(b):
+            best = float("-inf");
+            for move in moves:
                 b.push(move);
-                score = self.minimax_eval(
+                child_val, _ = self.minimax_eval(
                     b,
-                    depth - 1,
+                    depth-1,
                     alpha, beta,
-                    False
+                    not maximizing
                 );
                 b.pop();
 
-                maxscore = max(maxscore, score);
-                alpha = max(alpha, score);
+                if self._timeout:
+                    return best, best_move;
+                if child_val > best:
+                    best, best_move = child_val, move;
+                alpha = max(alpha, best);
                 if alpha >= beta:
                     break;
-            return maxscore;
+            return best, best_move;
+
         else:
-            minscore = float("inf");
-            for move in self.ordered_moves(b):
+            best = float("inf");
+            for move in moves:
                 b.push(move);
-                score = self.minimax_eval(
+                child_val, _ = self.minimax_eval(
                     b,
-                    depth - 1,
+                    depth-1,
                     alpha, beta,
-                    True
+                    not maximizing
                 );
                 b.pop();
 
-                minscore = min(minscore, score);
-                beta = min(beta, score);
-                if beta <= alpha:
+                if self._timeout:
+                    return best, best_move;
+                if child_val < best:
+                    best, best_move = child_val, move;
+                beta = min(beta, best);
+                if alpha >= beta:
                     break;
-            return minscore;
+            return best, best_move;
+
+    def _start_timer(self):
+        self._deadline = time.perf_counter() + self.timelim;
+        self._timeout = False;
+
+    def _check_time(self) -> bool:
+        if time.perf_counter() >= self._deadline:
+            self._timeout = True;
+        return self._timeout;
 
