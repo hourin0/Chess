@@ -18,6 +18,13 @@ class IntelligenceBase(ABC):
             return 1;
         return -1;
 
+    def ordered_moves(self, b: chess.Board) -> list[chess.Move]:
+        move_list: list[chess.Move] = list(b.legal_moves);
+        move_list.sort(
+            key=lambda m: adina.move_heuristic(b, m),
+            reverse=True);
+        return move_list;
+
     # Returns evaluation of current board respective to AI's color.
     # To evaluate other color, use adina.evaluate();
     def evaluate(self, b: chess.Board) -> float:
