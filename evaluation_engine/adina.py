@@ -105,7 +105,10 @@ def evaluate(b: chess.Board) -> float:
         center;
 
 def game_ends_with_draw(b: chess.Board) -> bool:
-    return b.is_stalemate() or b.can_claim_draw();
+    return b.is_stalemate() or b.can_claim_draw() \
+            or b.can_claim_threefold_repetition() \
+            or b.is_fivefold_repetition() \
+            or b.is_seventyfive_moves();
 
 def terminal_condition(b: chess.Board, depth=0) -> float | None:
     if b.is_checkmate():
@@ -239,7 +242,6 @@ def piece_square_score(b: chess.Board, phase: float) -> int:
             score += king_val if color == chess.WHITE else -king_val
     return score
 
-
 def mobility_point(b: chess.Board) -> int:
     saved_turn = b.turn
     b.turn = chess.WHITE
@@ -249,10 +251,14 @@ def mobility_point(b: chess.Board) -> int:
     b.turn = saved_turn
     return (white_moves - black_moves) * 5  # 5 centipawn mỗi nước chênh
 
+def castling_multiplier() -> float:
+    return 1500;
+
 def move_heuristic(b: chess.Board, m: chess.Move) -> float:
     capture = capture_score(b, m);
-    check = 5 if b.gives_check(m) else 0;
-    return capture + check;
+    check = 2000 if b.gives_check(m) else 0;
+    castling = castling_multiplier() if b.is_castling(m) else 0;
+    return capture + check + castling;
 
 def capture_score(b: chess.Board, m: chess.Move) -> float:
     if b.is_capture(m):
@@ -261,6 +267,6 @@ def capture_score(b: chess.Board, m: chess.Move) -> float:
             v = chess.Piece(chess.PAWN, not b.turn);
         a = b.piece_at(m.from_square);
         if v is not None and a is not None:
-            return PIECE_VALUES[v.piece_type] - PIECE_VALUES[a.piece_type];
+            return PIECE_VALUES[v.piece_type]*100 - PIECE_VALUES[a.piece_type];
     return 0;
 
