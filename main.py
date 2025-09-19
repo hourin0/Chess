@@ -9,9 +9,9 @@ from pvc import player_vs_com;
 
 # Configure AI shits here.
 white = charlotte.Intelligence(chess.WHITE, 4);
-black = gugugaga.Intelligence(chess.BLACK);
+black = llambda.Intelligence(chess.BLACK,depth=4);
 
-cvc: bool = False;
+cvc: bool = True;
 board: chess.Board = chess.Board();
 if len(sys.argv) == 2:
     if sys.argv[1] == "cvc":

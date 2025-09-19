@@ -4,6 +4,8 @@ import time
 import math
 import random
 
+from evaluation_engine import adina;
+
 from . import ai_base
 
 
@@ -14,7 +16,7 @@ class Intelligence(ai_base.IntelligenceBase):
     - Depth <= 0: falls back to 1-ply evaluation with random tie-break.
     """
 
-    def __init__(self, color: chess.Color, depth: int = 1000,time_limit_ms: int = 1000) -> None:
+    def __init__(self, color: chess.Color, depth: int = 1000,time_limit_ms: int = 10000) -> None:
         super().__init__(color, depth)
         self.time_limit_ms = time_limit_ms
         self._deadline = 0.0
@@ -28,7 +30,8 @@ class Intelligence(ai_base.IntelligenceBase):
         self._time_up = False
         self._nodes = 0
     def _check_time(self):
-        if time.perf_counter() >= self._deadline:
+        if (self._nodes % 256 == 0) and time.perf_counter() >= self._deadline:
+            print(self._nodes)
             self._time_up = True
 
     def generate_move(self, b: chess.Board) -> chess.Move:
@@ -61,16 +64,21 @@ class Intelligence(ai_base.IntelligenceBase):
             if self._prev_score is not None:
                 w = 75
                 alpha,beta = self._prev_score - w,self._prev_score+w
+
             value,move = self._alphabeta(b,d,alpha=alpha,beta=beta,pv_hint=self._prev_best_move)
             if (self._prev_score is not None) and (value <= alpha or value >= beta) and not self._time_up:
                 value, move = self._alphabeta(b, d, -float("inf"), float("inf"), pv_hint=self._prev_best_move)
-            print(f"Alpha: {alpha} --- Beta: {beta} --- Value: {value} --- Move: {move}")
+
+            print(f"Alpha: {alpha} --- Beta: {beta} --- Value: {value} --- Move: {move} --- Depth: {d}")
+
             if self._time_up:
                 break
+            
             if move is not None:
                 best_move,best_value = move,value
                 self._prev_best_move = move
                 self._prev_score = value
+
             if abs(best_value) >= 10000:
                 break
         # Alpha-beta search
@@ -83,24 +91,36 @@ class Intelligence(ai_base.IntelligenceBase):
         if board.is_checkmate():
             # Side to move is checkmated
             return -100000 if board.turn == self.color else 100000
-        if board.is_stalemate() or board.is_insufficient_material() or board.can_claim_draw():
+        
+        if board.is_fivefold_repetition() or board.is_seventyfive_moves() or board.is_insufficient_material():
             return 0
         return None
+    
+    def _mvvlva_score(self,board: chess.Board, m: chess.Move) -> int:
+        if not board.is_capture(m):
+            return 0
+        
+        victim = board.piece_at(m.to_square)
+        attacker = board.piece_at(m.from_square)
+        v = adina.PIECE_VALUES[victim.piece_type] if victim else 0
+        a = adina.PIECE_VALUES[attacker.piece_type] if attacker else 0
+
+        return v*100 -a
 
     def _ordered_moves(self, board: chess.Board,pv_hint : chess.Move | None) -> list[chess.Move]:
         """Basic move ordering: captures/checks first to improve pruning."""
         moves = list(board.legal_moves)
-        if pv_hint is not None and pv_hint in moves:
-            moves.remove(pv_hint)
-            moves.insert(0,pv_hint)
 
-        def key(m: chess.Move):
-            return (
-                1 if board.is_capture(m) else 0,
-                1 if board.gives_check(m) else 0,
-            )
-        tail = sorted(moves[1:],key=key,reverse=True) if len(moves) > 1 else []
-        return [moves[0]] + tail if moves else tail
+        def key(m: chess.Move) -> tuple:
+            is_pv = 1 if (pv_hint is not None and m == pv_hint) else 0
+            is_promo = 1 if m.promotion == chess.QUEEN else 0
+            cap = 1 if board.is_capture(m) else 0
+            ck = 1 if board.gives_check(m) else 0
+            mvvlva = self._mvvlva_score(board=board,m=m)
+            return (is_pv,is_promo,cap,ck,mvvlva)
+
+        moves.sort(key=key,reverse=True)
+        return moves
 
     def _alphabeta(self, board: chess.Board, depth: int, alpha: float, beta: float,pv_hint=None) -> tuple[float, chess.Move | None]:
         # Terminal and depth cutoff
@@ -113,6 +133,7 @@ class Intelligence(ai_base.IntelligenceBase):
         if terminal is not None:
             return float(terminal), None
         if depth == 0:
+            # print(f"Evaluation: {self.evaluate(board)}")
             return float(self.evaluate(board)), None
 
         best_move: chess.Move | None = None
