@@ -1,3 +1,4 @@
+import random
 import sys;
 
 import chess;
@@ -8,8 +9,13 @@ from cvc import com_vs_com;
 from pvc import player_vs_com;
 
 # Configure AI shits here.
-white = charlotte.Intelligence(chess.WHITE, 4);
-black = llambda.Intelligence(chess.BLACK,depth=4);
+white = charlotte.Intelligence(
+    chess.WHITE,
+    random.choice(openings.WHITE_OPENING),
+    4
+);
+
+black = llambda.Intelligence(chess.BLACK,depth=4,time_limit_ms=1000);
 
 cvc: bool = True;
 board: chess.Board = chess.Board();

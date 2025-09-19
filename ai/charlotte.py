@@ -8,11 +8,23 @@ from evaluation_engine import adina;
 from . import ai_base;
 
 class Intelligence(ai_base.IntelligenceBase):
-    def __init__(self, color: chess.Color, depth=0, time=1.0) -> None:
+    def __init__(self, color: chess.Color,
+        opening: list[str] | None = None,
+        depth=0, time=1.0) -> None:
+        self.opening: list[str] | None = opening;
+        self.opening_index = 0;
+
         self.timelim: float = time;
         super().__init__(color, depth);
 
     def generate_move(self, b: chess.Board) -> chess.Move:
+        if self.opening is not None and \
+            self.opening_index < len(self.opening):
+            move = b.parse_san(self.opening[self.opening_index]);
+            print(f"Book move: {move}");
+            self.opening_index += 1;
+            return move;
+
         best_move = None;
         best_score = float("-inf") if b.turn == self.color else float("inf");
         self._start_timer();
