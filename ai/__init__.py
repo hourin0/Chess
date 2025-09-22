@@ -1,4 +1,4 @@
-from . import ai_base, gugugaga, llambda, charlotte, openings;
+from . import ai_base, gugugaga, llambda, charlotte, openings, human;
 
-__all__ = ["ai_base", "gugugaga", "llambda", "charlotte", "openings"];
+__all__ = ["ai_base", "gugugaga", "llambda", "charlotte", "openings", "human"];
 
