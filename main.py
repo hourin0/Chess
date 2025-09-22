@@ -20,6 +20,8 @@ black = human.Intelligence(chess.BLACK);
 board: chess.Board = chess.Board();
 if len(sys.argv) == 2:
     board = chess.Board(sys.argv[1]);
+    white.clear_opening();
+    black.clear_opening();
 
 if __name__ == "__main__":
     com_vs_com(board, white, black);

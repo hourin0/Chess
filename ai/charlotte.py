@@ -11,11 +11,10 @@ class Intelligence(ai_base.IntelligenceBase):
     def __init__(self, color: chess.Color,
         opening: list[str] | None = None,
         depth=0, time=1.0) -> None:
-        self.opening: list[str] | None = opening;
-        self.opening_index = 0;
 
         self.timelim: float = time;
         super().__init__(color, depth);
+        self.use_opening(opening);
 
     def generate_move(self, b: chess.Board) -> chess.Move:
         if self.opening is not None and \
